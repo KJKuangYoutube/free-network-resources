@@ -45,6 +45,7 @@
 | **FreeV2** | [b.freev2.net ↗](https://b.freev2.net) | V2Ray / VLESS | 免费公共多节点聚合展示，适合在应急断网时快速提取单节点进行连通性测试。 |
 | **End-GFW** | [end-gfw.com ↗](https://end-gfw.com) | 多协议开源隧道 | 开源社区反网络封锁项目，收集整理公开开源中继资源，适合极客研究底层通信机制。 |
 | **FreeSocks** | [freesocks.org ↗](https://freesocks.org) | Shadowsocks / 通用节点 | 提供免费网络测试节点与代理资源，适合作为备用通道与日常连通性测试。 |
+| **Roxi** | [roxi.cc ↗](https://roxi.cc/) | VLESS Reality / Nut 抗封锁 | 长期免费：每日 5GB、每月 100GB，免绑卡注册即用；免费节点限速 5Mbps、限 1 台设备，第三方客户端订阅节点需 IPv6 或手机流量，官方 App 免 IPv6 直连。 |
 
 > 💡 **小贴士**：部分服务商官网在部分网络环境下可能需要备用域名解析，若遇打不开可尝试使用不同 DNS（如 `1.1.1.1` 或 `8.8.8.8`）访问。
 
