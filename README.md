@@ -45,13 +45,7 @@
 | **FreeV2** | [b.freev2.net ↗](https://b.freev2.net) | V2Ray / VLESS | 免费公共多节点聚合展示，适合在应急断网时快速提取单节点进行连通性测试。 |
 | **End-GFW** | [end-gfw.com ↗](https://end-gfw.com) | 多协议开源隧道 | 开源社区反网络封锁项目，收集整理公开开源中继资源，适合极客研究底层通信机制。 |
 | **FreeSocks** | [freesocks.org ↗](https://freesocks.org) | Shadowsocks / 通用节点 | 提供免费网络测试节点与代理资源，适合作为备用通道与日常连通性测试。 |
-| **Roxi** | [roxi.cc ↗](https://roxi.cc/) | VLESS Reality / Nut 抗封锁 | 长期免费：每日 5GB、每月 100GB，免绑卡注册即用；免费节点限速 5Mbps、限 1 台设备。注意：第三方客户端的免费节点需要 IPv6（或手机流量），普通无 IPv6 宽带直连会连不上，属正常现象；官方 App 免 IPv6 可直连。 |
 | **MauerFall** | [mauerfall.uk ↗](https://mauerfall.uk/) | VLESS | 免费服务商（需注册）：FREE 套餐 ¥0/月、100GB、100Mbps、3 台设备，公益节点；注册领取免费套餐后在个人中心获取订阅链接导入，套餐到期后重新订阅 ¥0 套餐即可续用。 |
-| **free18/v2ray** | [GitHub ↗](https://github.com/free18/v2ray) | VLESS / SS / VMess / Trojan / Hysteria2 | 公开订阅聚合·免注册直导入：Clash 订阅链接 https://raw.githubusercontent.com/free18/v2ray/main/c.yaml 直接导入客户端（2026-12-06 实测可拉取，207 节点）。公开节点质量参差、失效节点多，导入后先测速再用。 |
-| **radarhub** | [radarhub.top ↗](https://radarhub.top/clash.yaml) | SS / VMess / Hysteria2 / VLESS | 公开订阅聚合·免注册直导入：Clash 订阅链接 https://radarhub.top/clash.yaml （2026-12-06 实测可拉取，500 节点）。无官网运营信息，节点质量参差，先测速再用。 |
-| **anaer/Sub** | [GitHub ↗](https://github.com/anaer/Sub) | VLESS / VMess / Trojan | 公开订阅聚合·免注册直导入：Clash 订阅链接 https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml （2026-12-06 实测可拉取，1,796 节点）。量大、失效比例高，靠客户端自动测速筛选。 |
-| **0xRadikal/Free-v2ray-Configs** | [GitHub ↗](https://github.com/0xRadikal/Free-v2ray-Configs) | VMess / VLESS / SS / Trojan / Hysteria2 / TUIC | 公开订阅聚合·免注册直导入：每 15 分钟刷新，全量约 9,900 条配置；Clash 用户用 verified 版 https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml （2026-12-06 实测可拉取，1,412 节点），通用链接版为 all/configs.txt。节点质量参差，先测速再用。 |
-| **vxiaov/free_proxies** | [GitHub ↗](https://github.com/vxiaov/free_proxies) | SS / SSR / VMess | 公开订阅聚合·免注册直导入：Clash 订阅链接 https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml （2026-12-06 实测可拉取，28 节点）。少量精选节点，更新较慢、失效快，作备用。 |
 
 > 💡 **小贴士**：部分服务商官网在部分网络环境下可能需要备用域名解析，若遇打不开可尝试使用不同 DNS（如 `1.1.1.1` 或 `8.8.8.8`）访问。
 
