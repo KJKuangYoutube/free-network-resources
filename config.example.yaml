@@ -7,24 +7,14 @@
 # 1. 机场订阅列表 (支持任意数量，名称可自定义)
 # ------------------------------------------------------------------------------
 airports:
-  # 以下为公开订阅聚合源（免注册直导入），2026-12-06 实测可拉取；Fork 用户可替换为自己的机场订阅
-  - name: "free18 公开聚合"
-    url: "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
+  - name: "订阅一"
+    url: "https://your-airport-1.com/api/v1/client/subscribe?token=YOUR_TOKEN_HERE"
 
-  - name: "radarhub 公开聚合"
-    url: "https://radarhub.top/clash.yaml"
+  - name: "订阅二"
+    url: "https://your-airport-2.com/link/YOUR_TOKEN?clash=3&extend=1"
 
   - name: "公共测试"
     url: "https://raw.githubusercontent.com/hello-world-1989/cn-news/main/clash-free.yaml"
-
-  - name: "anaer 公开聚合"
-    url: "https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml"
-
-  - name: "0xRadikal 公开聚合"
-    url: "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml"
-
-  - name: "vxiaov 公开聚合"
-    url: "https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml"
 
 # ------------------------------------------------------------------------------
 # 2. 独立大厂节点 (Cloudflare WARP 或 Proton VPN 纯净出口)

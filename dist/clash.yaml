@@ -71,7 +71,7 @@ proxies:
 proxy-providers:
   sub-1:
     type: http
-    url: "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
+    url: "https://your-airport-1.com/api/v1/client/subscribe?token=YOUR_TOKEN_HERE"
     interval: 86400
     path: ./proxy_providers/sub-1.yaml
     health-check:
@@ -80,7 +80,7 @@ proxy-providers:
       url: http://www.gstatic.com/generate_204
   sub-2:
     type: http
-    url: "https://radarhub.top/clash.yaml"
+    url: "https://your-airport-2.com/link/YOUR_TOKEN?clash=3&extend=1"
     interval: 86400
     path: ./proxy_providers/sub-2.yaml
     health-check:
@@ -92,33 +92,6 @@ proxy-providers:
     url: "https://raw.githubusercontent.com/hello-world-1989/cn-news/main/clash-free.yaml"
     interval: 86400
     path: ./proxy_providers/sub-3.yaml
-    health-check:
-      enable: true
-      interval: 600
-      url: http://www.gstatic.com/generate_204
-  sub-4:
-    type: http
-    url: "https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml"
-    interval: 86400
-    path: ./proxy_providers/sub-4.yaml
-    health-check:
-      enable: true
-      interval: 600
-      url: http://www.gstatic.com/generate_204
-  sub-5:
-    type: http
-    url: "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml"
-    interval: 86400
-    path: ./proxy_providers/sub-5.yaml
-    health-check:
-      enable: true
-      interval: 600
-      url: http://www.gstatic.com/generate_204
-  sub-6:
-    type: http
-    url: "https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml"
-    interval: 86400
-    path: ./proxy_providers/sub-6.yaml
     health-check:
       enable: true
       interval: 600
@@ -139,9 +112,6 @@ proxy-groups:
       - sub-1
       - sub-2
       - sub-3
-      - sub-4
-      - sub-5
-      - sub-6
 
   # 链式代理前置中转选择池
   - name: "🛫 前置中转选择"
@@ -152,9 +122,6 @@ proxy-groups:
       - sub-1
       - sub-2
       - sub-3
-      - sub-4
-      - sub-5
-      - sub-6
 
   # 全局并发低延迟自动优选
   - name: "⚡ 自动优选 (全部订阅自动测速)"
@@ -166,9 +133,6 @@ proxy-groups:
       - sub-1
       - sub-2
       - sub-3
-      - sub-4
-      - sub-5
-      - sub-6
 
   # AI 平台专属通道 (ChatGPT/Claude/Gemini)
   - name: "🤖 AI专属 (ChatGPT/Claude/Gemini)"

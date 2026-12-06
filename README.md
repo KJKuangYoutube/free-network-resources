@@ -55,7 +55,6 @@
 
 > 💡 **小贴士**：部分服务商官网在部分网络环境下可能需要备用域名解析，若遇打不开可尝试使用不同 DNS（如 `1.1.1.1` 或 `8.8.8.8`）访问。
 
-> 🚀 **一键大链接**：上表公开订阅聚合源已合并成一条 Clash 订阅链接，复制导入 Clash Verge / Mihomo 等客户端即可用：`https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dist/clash.yaml`（公开订阅源聚合，GitHub Actions 每日自动更新；表内免费服务商需各自注册领取个人订阅，不在大链接内）。公开节点质量参差，导入后先测速再用。
 
 ---
 
