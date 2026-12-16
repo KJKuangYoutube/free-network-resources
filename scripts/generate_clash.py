@@ -51,12 +51,16 @@ def parse_simple_yaml(filepath):
             if stripped.startswith("- name:"):
                 match = re.search(r'- name:\s*["\']?(.*?)["\']?$', stripped)
                 name = match.group(1) if match else "未命名订阅"
-                current_airport = {"name": name, "url": ""}
+                current_airport = {"name": name, "url": "", "filter": ""}
                 airports.append(current_airport)
             elif stripped.startswith("url:") and current_airport:
                 match = re.search(r'url:\s*["\']?(.*?)["\']?$', stripped)
                 if match:
                     current_airport["url"] = match.group(1)
+            elif stripped.startswith("filter:") and current_airport:
+                match = re.search(r'filter:\s*["\']?(.*?)["\']?$', stripped)
+                if match:
+                    current_airport["filter"] = match.group(1)
                     
         # standalone_nodes 段落
         elif current_section == "standalone_nodes":
@@ -134,14 +138,16 @@ def generate_clash_yaml(airports, standalone_nodes, chain_enable, output_path):
     for idx, ap in enumerate(airports, 1):
         pid = f"sub-{idx}"
         provider_names.append(pid)
+        filter_line = f"    filter: \"{ap['filter']}\"\n" if ap.get("filter") else ""
         providers_yaml.append(f"""  {pid}:
     type: http
     url: "{ap.get('url', '')}"
     interval: 86400
     path: ./proxy_providers/{pid}.yaml
-    health-check:
+{filter_line}    health-check:
       enable: true
-      interval: 600
+      lazy: true
+      interval: 3600
       url: http://www.gstatic.com/generate_204""")
 
     # 3. 策略组 (Proxy-Groups)
@@ -241,7 +247,8 @@ proxy-groups:
   - name: "⚡ 自动优选 (全部订阅自动测速)"
     type: url-test
     url: "http://www.gstatic.com/generate_204"
-    interval: 300
+    interval: 1800
+    lazy: true
     tolerance: 50
     use:
 {use_lines}

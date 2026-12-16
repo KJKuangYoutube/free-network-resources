@@ -25,6 +25,7 @@
 ## 目录 (Table of Contents)
 
 - [一、 公益与免费网络测试服务商精选](#一-公益与免费网络测试服务商精选)
+- [一·五、 公开订阅聚合与二维码（扫码即用）](#一五-公开订阅聚合与二维码扫码即用)
 - [二、 国际大厂官方原生纯净 WireGuard 节点提取](#二-国际大厂官方原生纯净-wireguard-节点提取)
 - [三、 两跳链式代理 (Relay Proxy) 终极玩法](#三-两跳链式代理-relay-proxy-终极玩法)
 - [四、 主流全平台客户端推荐与调优](#四-主流全平台客户端推荐与调优)
@@ -49,6 +50,32 @@
 
 > 💡 **小贴士**：部分服务商官网在部分网络环境下可能需要备用域名解析，若遇打不开可尝试使用不同 DNS（如 `1.1.1.1` 或 `8.8.8.8`）访问。
 
+
+---
+
+## 一·五、 公开订阅聚合与二维码（扫码即用）
+
+本仓库的聚合订阅只聚合下面 5 个公开源的**链接**（proxy-provider），不把几千个节点塞进一个文件；导入后客户端自己拉取各源节点，本仓库的规则负责分流。健康检查为 lazy 模式、只测正在用的组，大包源（anaer、0xRadikal）已做地区过滤，避免全量测速把手机和路由器打满。
+
+> ⚠️ 公开聚合源质量参差、死节点多，导入后先小范围测速再用，不要点全部测速；敏感账号不要走这些节点。
+
+### 聚合订阅（推荐扫这个）
+
+```text
+https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dist/clash.yaml
+```
+
+<img src="./assets/qr-aggregate.svg" width="180" alt="聚合订阅二维码" />
+
+### 各源单独订阅
+
+| 来源 | 链接 | 二维码 |
+| :--- | :--- | :--- |
+| **free18** | [订阅链接](https://raw.githubusercontent.com/free18/v2ray/main/c.yaml) | <img src="./assets/qr-free18.svg" width="120" alt="free18 二维码" /> |
+| **radarhub** | [订阅链接](https://radarhub.top/clash.yaml) | <img src="./assets/qr-radarhub.svg" width="120" alt="radarhub 二维码" /> |
+| **anaer** | [订阅链接](https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml) | <img src="./assets/qr-anaer.svg" width="120" alt="anaer 二维码" /> |
+| **0xRadikal** | [订阅链接](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | <img src="./assets/qr-0xradikal.svg" width="120" alt="0xRadikal 二维码" /> |
+| **vxiaov** | [订阅链接](https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml) | <img src="./assets/qr-vxiaov.svg" width="120" alt="vxiaov 二维码" /> |
 
 ---
 
