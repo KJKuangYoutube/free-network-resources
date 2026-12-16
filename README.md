@@ -179,6 +179,7 @@ https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dis
 | **桌面全能机皇 (Win/Mac/Linux)** | **Clash Verge Rev** | [clash-verge-rev ↗](https://github.com/clash-verge-rev/clash-verge-rev) | Tauri+Rust 超轻量架构，Mihomo 原生全协议驱动，支持 TUN 模式与脚本覆写。 |
 | **跨平台统一体验 (iOS/Android/PC)** | **Karing** | [Karing 官方 ↗](https://github.com/KaringX/karing) | 原生支持 iOS、Android、Mac、Win，全格式订阅自动识别，图形化两跳链式代理。 |
 | **移动极客首选 (iOS/iPadOS)** | **Shadowrocket (小火箭)** | [App Store ↗](https://apps.apple.com/app/shadowrocket/id932747118) | 经典国民级神器，支持首条命中规则流水线、Fallback 策略组与局域网代理共享。 |
+| **安卓 / 桌面轻量首选 (Android/Win/Mac/Linux)** | **FlClash** | [FlClash 官方 ↗](https://github.com/concord-net/FlClash) | Flutter 跨平台，0.9.6 起换 Rust 内核 Concord（读 Mihomo 配置），官方称 CPU 与内存占用更低；支持订阅导入、扫码导入与 TUN，链式代理用 dialer-proxy 写法（旧 relay 组已砍）。 |
 | **新一代核心先锋 (多平台)** | **Hiddify** | [hiddify-app ↗](https://github.com/hiddify/hiddify-app) | Sing-box 原生内核驱动，高丢包网络下 Hysteria 2 / TUIC v5 抗干扰能力极强。 |
 
 详细的各客户端配置实战教程，可参阅科技狂官方博客：
