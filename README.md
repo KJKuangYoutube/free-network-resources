@@ -47,6 +47,7 @@
 | **End-GFW** | [end-gfw.com ↗](https://end-gfw.com) | 多协议开源隧道 | 开源社区反网络封锁项目，收集整理公开开源中继资源，适合极客研究底层通信机制。 |
 | **FreeSocks** | [freesocks.org ↗](https://freesocks.org) | Shadowsocks / 通用节点 | 提供免费网络测试节点与代理资源，适合作为备用通道与日常连通性测试。 |
 | **MauerFall** | [mauerfall.uk ↗](https://mauerfall.uk/) | VLESS | 免费服务商（需注册）：FREE 套餐 ¥0/月、100GB、100Mbps、3 台设备，公益节点；注册领取免费套餐后在个人中心获取订阅链接导入，套餐到期后重新订阅 ¥0 套餐即可续用。 |
+| **Enzonic Proxy** | [proxy.enzonic.com ↗](https://proxy.enzonic.com/) | VLESS (Reality) / Hysteria2 / Trojan | 免费服务商（需注册）：Free 套餐 50GB/月、50Mbps、3 台设备，欧洲/北美两地区（每地区 Reality/Hysteria2/Trojan 三协议）；新账号须注册满 24 小时才能领取免费套餐，领取后在个人中心获取 sing-box/Clash 订阅链接导入；连接记录保留 14 天、非无日志，敏感账号慎用。 |
 
 > 💡 **小贴士**：部分服务商官网在部分网络环境下可能需要备用域名解析，若遇打不开可尝试使用不同 DNS（如 `1.1.1.1` 或 `8.8.8.8`）访问。
 
