@@ -48,6 +48,7 @@
 | **FreeSocks** | [freesocks.org ↗](https://freesocks.org) | Shadowsocks / 通用节点 | 提供免费网络测试节点与代理资源，适合作为备用通道与日常连通性测试。 |
 | **MauerFall** | [mauerfall.uk ↗](https://mauerfall.uk/) | VLESS | 免费服务商（需注册）：FREE 套餐 ¥0/月、100GB、100Mbps、3 台设备，公益节点；注册领取免费套餐后在个人中心获取订阅链接导入，套餐到期后重新订阅 ¥0 套餐即可续用。 |
 | **URnetwork** | [ur.io ↗](https://ur.io/) | HTTPS 托管代理（SOCKS5/WireGuard 为 Pro） | P2P 共享家宽出口，免费 Community 档每天 30 GiB、不绑卡、UTC 零点刷新，免费档同时 1 个托管代理。2026-12-23 实测：**美国可用**，出口为弗吉尼亚 RCN 住宅 IP，约 6Mbps，首次连接较慢；**德国不行**，代理 CONNECT 超时无响应；**日本没测**（创建时仅 1 个 provider，池子太小）。注册后在 ur.io/app/proxies 创建 HTTPS 代理，复制 URL 导入客户端；出口是真人家庭宽带，对方关机即掉线，适合过风控与备用，不适合当主力。 |
+| **Node4** | [node4.io ↗](https://node4.io/pricing) | HTTP 代理 | 免费共享代理（需注册验证邮箱）：3 个美国东海岸机房 IP、1GB/月（每月 1 日重置）、10 并发、不绑卡。2026-12-24 实测：3 个 IP 全部可用，出口即代理 IP 本身，2MB 下载约 1.2MB/s（约 10Mbps）。注册验证后在控制台 Connect 区复制用户名密码，填入客户端 HTTP 代理即可；共享机房 IP 易被站点识别，适合当免费落地/测试 IP，不适合当主力。30 天无流量会暂停，后台一键重激活换新地址。 |
 | **Enzonic Proxy** | [proxy.enzonic.com ↗](https://proxy.enzonic.com/) | VLESS (Reality) / Hysteria2 / Trojan | 免费服务商（需注册）：Free 套餐 50GB/月、50Mbps、3 台设备，欧洲/北美两地区（每地区 Reality/Hysteria2/Trojan 三协议）；新账号须注册满 24 小时才能领取免费套餐，领取后在个人中心获取 sing-box/Clash 订阅链接导入；连接记录保留 14 天、非无日志，敏感账号慎用。 |
 
 > 💡 **小贴士**：部分服务商官网在部分网络环境下可能需要备用域名解析，若遇打不开可尝试使用不同 DNS（如 `1.1.1.1` 或 `8.8.8.8`）访问。
