@@ -1,7 +1,12 @@
 # ==============================================================================
 # KJKuang科技狂 - 多订阅聚合与分流配置 (All-in-One Clash/Mihomo Profile)
-# 公开聚合模板：含 5 个公开源（大包源 anaer/0xRadikal 已做地区过滤）。
-# secret 是占位符，导入前改成你自己的随机字符串，不需要面板可删掉控制接口两行。
+# 由 scripts/generate_clash.py 生成，请改 config.yaml 后重新生成，不要手改本文件。
+# ⚠️ 本文件含订阅 URL，勿公开分享私人版。
+# ⚠️ external-controller 的 secret 是占位符，导入前务必改成自己的随机字符串，
+#    或删掉 external-controller/secret 两行关闭控制接口。
+# 说明：广告拦截 reject 规则集（约 6.4MB）默认不启用；需要时自行添加
+#   rule-providers.reject（Loyalsoldier clash-rules release/reject.txt）
+#   并在 rules 最前面加 RULE-SET,reject,REJECT。
 # ==============================================================================
 
 mixed-port: 7890
@@ -9,13 +14,8 @@ allow-lan: false
 mode: rule
 log-level: info
 ipv6: false
-# 控制接口只绑本机；secret 必须改成你自己的随机字符串，不需要面板可删掉这两行
 external-controller: 127.0.0.1:9090
-secret: "CHANGE_ME_RANDOM_SECRET"
-
-# ------------------------------------------------------------------------------
-# 1. 高性能 DNS 模块 (Fake-IP 防泄漏架构)
-# ------------------------------------------------------------------------------
+secret: CHANGE_ME_RANDOM_SECRET
 dns:
   enable: true
   listen: 127.0.0.1:1053
@@ -23,43 +23,37 @@ dns:
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
-    - "*.lan"
-    - "*.local"
-    - "*.localhost"
-    - "stun.*"
-    - "time.*"
-    - "ntp.*"
-    - "+.msftconnecttest.com"
-    - "+.msftncsi.com"
-    - "+.apple.com"
-    - "+.icloud.com"
-    - "+.weixin.qq.com"
-    - "+.servicewechat.com"
-    - "+.nintendo.net"
-    - "+.playstation.net"
-    - "+.xboxlive.com"
+  - '*.lan'
+  - '*.local'
+  - '*.localhost'
+  - stun.*
+  - time.*
+  - ntp.*
+  - +.msftconnecttest.com
+  - +.msftncsi.com
+  - +.apple.com
+  - +.icloud.com
+  - +.weixin.qq.com
+  - +.servicewechat.com
+  - +.nintendo.net
+  - +.playstation.net
+  - +.xboxlive.com
   nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
+  - 223.5.5.5
+  - 119.29.29.29
   fallback:
-    - https://1.1.1.1/dns-query
-    - https://dns.google/dns-query
-    - tls://8.8.8.8
-  # fallback-filter 的 geoip 判断需客户端下载 GeoIP 库，首启可能较慢；
-  # ipcidr 仅覆盖 240.0.0.0/4 保留段，污染 IP 覆盖有限，海外域名主要靠 fallback DoH
+  - https://1.1.1.1/dns-query
+  - https://dns.google/dns-query
+  - tls://8.8.8.8
   fallback-filter:
     geoip: true
     geoip-code: CN
     ipcidr:
-      - 240.0.0.0/4
-
-# ------------------------------------------------------------------------------
-# 2. 多订阅集合提供商 (Proxy Providers)
-# ------------------------------------------------------------------------------
+    - 240.0.0.0/4
 proxy-providers:
   sub-1:
     type: http
-    url: "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
+    url: https://raw.githubusercontent.com/free18/v2ray/main/c.yaml
     interval: 21600
     path: ./proxy_providers/sub-1.yaml
     health-check:
@@ -69,7 +63,7 @@ proxy-providers:
       url: http://www.gstatic.com/generate_204
   sub-2:
     type: http
-    url: "https://radarhub.top/clash.yaml"
+    url: https://radarhub.top/clash.yaml
     interval: 21600
     path: ./proxy_providers/sub-2.yaml
     health-check:
@@ -79,222 +73,135 @@ proxy-providers:
       url: http://www.gstatic.com/generate_204
   sub-3:
     type: http
-    url: "https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml"
+    url: https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml
     interval: 21600
     path: ./proxy_providers/sub-3.yaml
-    filter: "美国|香港|日本|韩国|新加坡|台湾|(?i)united states|hong ?kong|japan|korea|singapore|taiwan|\\b(US|HK|JP|KR|SG|TW)\\b"
     health-check:
       enable: true
       lazy: true
       interval: 3600
       url: http://www.gstatic.com/generate_204
-  sub-4:
-    type: http
-    url: "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml"
-    interval: 21600
-    path: ./proxy_providers/sub-4.yaml
-    filter: "^(US|HK|JP|KR|SG|TW)([ _\\-]|$)|(?i)united states|hong ?kong|japan|korea|singapore|taiwan|美国|香港|日本|韩国|新加坡|台湾"
-    health-check:
-      enable: true
-      lazy: true
-      interval: 3600
-      url: http://www.gstatic.com/generate_204
-  sub-5:
-    type: http
-    url: "https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml"
-    interval: 21600
-    path: ./proxy_providers/sub-5.yaml
-    health-check:
-      enable: true
-      lazy: true
-      interval: 3600
-      url: http://www.gstatic.com/generate_204
-
-# ------------------------------------------------------------------------------
-# 3. 智能策略组编排 (Proxy Groups)
-# ------------------------------------------------------------------------------
 proxy-groups:
-  # 总控主选择器
-  - name: "🚀 节点选择"
-    type: select
-    proxies:
-      - "⚡ 自动优选 (全部订阅自动测速)"
-    use:
-      - sub-1
-      - sub-2
-      - sub-3
-      - sub-4
-      - sub-5
-
-  # 全局并发低延迟自动优选
-  - name: "⚡ 自动优选 (全部订阅自动测速)"
-    type: url-test
-    url: "http://www.gstatic.com/generate_204"
-    interval: 3600
-    lazy: true
-    tolerance: 100
-    use:
-      - sub-1
-      - sub-2
-      - sub-3
-      - sub-4
-      - sub-5
-
-  # AI 平台专属通道 (ChatGPT/Claude/Gemini)
-  - name: "🤖 AI专属 (ChatGPT/Claude/Gemini)"
-    type: select
-    proxies:
-      - "⚡ 自动优选 (全部订阅自动测速)"
-
-  # 国际流媒体加速通道 (YouTube/Netflix)
-  - name: "📺 国际流媒体"
-    type: select
-    proxies:
-      - "⚡ 自动优选 (全部订阅自动测速)"
-
-  # 兜底未知流量
-  - name: "🐟 漏网之鱼"
-    type: select
-    proxies:
-      - "🚀 节点选择"
-      - "DIRECT"
-
-# ------------------------------------------------------------------------------
-# 4. 规则集提供商 (Rule Providers - Loyalsoldier)
-# 注意：规则集从 raw.githubusercontent.com 拉取，国内直连可能失败；
-# 拉不到时整组规则失效，可自行换成可达的镜像/CDN 地址（本仓库不提供镜像）。
-# ------------------------------------------------------------------------------
+- name: 🚀 节点选择
+  type: select
+  proxies: &id002
+  - ⚡ 自动优选 (全部订阅自动测速)
+  use: &id001
+  - sub-1
+  - sub-2
+  - sub-3
+- name: ⚡ 自动优选 (全部订阅自动测速)
+  type: url-test
+  url: http://www.gstatic.com/generate_204
+  interval: 3600
+  lazy: true
+  tolerance: 100
+  use: *id001
+- name: 🤖 AI专属 (ChatGPT/Claude/Gemini)
+  type: select
+  proxies: *id002
+- name: 📺 国际流媒体
+  type: select
+  proxies:
+  - ⚡ 自动优选 (全部订阅自动测速)
+- name: 🐟 漏网之鱼
+  type: select
+  proxies:
+  - 🚀 节点选择
+  - DIRECT
 rule-providers:
-  # reject 广告集约 6.4MB，默认不启用；需要时取消下面注释，
-  # 并在 rules 最前面加：- RULE-SET,reject,REJECT
-  # reject:
-  #   type: http
-  #   behavior: domain
-  #   url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt"
-  #   path: ./ruleset/reject.yaml
-  #   interval: 86400
-
   icloud:
     type: http
     behavior: domain
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/icloud.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/icloud.txt
     path: ./ruleset/icloud.yaml
     interval: 86400
-
   apple:
     type: http
     behavior: domain
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt
     path: ./ruleset/apple.yaml
     interval: 86400
-
   google:
     type: http
     behavior: domain
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt
     path: ./ruleset/google.yaml
     interval: 86400
-
   proxy:
     type: http
     behavior: domain
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt
     path: ./ruleset/proxy.yaml
     interval: 86400
-
   direct:
     type: http
     behavior: domain
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt
     path: ./ruleset/direct.yaml
     interval: 86400
-
   private:
     type: http
     behavior: domain
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt
     path: ./ruleset/private.yaml
     interval: 86400
-
   telegramcidr:
     type: http
     behavior: ipcidr
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt
     path: ./ruleset/telegramcidr.yaml
     interval: 86400
-
   cncidr:
     type: http
     behavior: ipcidr
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt
     path: ./ruleset/cncidr.yaml
     interval: 86400
-
   lancidr:
     type: http
     behavior: ipcidr
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt
     path: ./ruleset/lancidr.yaml
     interval: 86400
-
   applications:
     type: http
     behavior: classical
-    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt"
+    url: https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt
     path: ./ruleset/applications.yaml
     interval: 86400
-
-# ------------------------------------------------------------------------------
-# 5. 精细化分流规则体系 (从高到低逐级匹配)
-# ------------------------------------------------------------------------------
 rules:
-  # 应用与私网直连
-  - RULE-SET,applications,DIRECT
-  - RULE-SET,private,DIRECT
-
-  # 广告拦截 reject 默认不启用（见 rule-providers 处注释，启用时放 rules 最前面）
-
-  # AI 平台专属通道
-  - DOMAIN-SUFFIX,openai.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,oaistatic.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,anthropic.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,claude.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,aistudio.google.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,claudeusercontent.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,gemini.google.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,perplexity.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,x.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  - DOMAIN-SUFFIX,grok.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
-  # DeepSeek 是国内服务，直连，不走 AI 组
-  - DOMAIN-SUFFIX,deepseek.com,DIRECT
-  - DOMAIN-SUFFIX,douyin.com,DIRECT
-  - DOMAIN-SUFFIX,iesdouyin.com,DIRECT
-
-  # 国际流媒体
-  - DOMAIN-SUFFIX,youtube.com,📺 国际流媒体
-  - DOMAIN-SUFFIX,googlevideo.com,📺 国际流媒体
-  - DOMAIN-SUFFIX,netflix.com,📺 国际流媒体
-  - DOMAIN-SUFFIX,netflix.net,📺 国际流媒体
-  - DOMAIN-SUFFIX,nflximg.net,📺 国际流媒体
-  - DOMAIN-SUFFIX,spotify.com,📺 国际流媒体
-
-  # 苹果服务直连（外区 Apple 服务/Apple Intelligence 可能受影响，介意可改走节点选择）
-  - RULE-SET,icloud,DIRECT
-  - RULE-SET,apple,DIRECT
-
-  # 海外服务走代理
-  - RULE-SET,google,🚀 节点选择
-  - RULE-SET,proxy,🚀 节点选择
-  - DOMAIN-SUFFIX,telegram.org,🚀 节点选择
-  - RULE-SET,telegramcidr,🚀 节点选择,no-resolve
-
-  # 大陆直连与局域网
-  - RULE-SET,direct,DIRECT
-  - RULE-SET,lancidr,DIRECT
-  - RULE-SET,cncidr,DIRECT
-
-  # 兜底
-  - MATCH,🐟 漏网之鱼
+- RULE-SET,applications,DIRECT
+- RULE-SET,private,DIRECT
+- DOMAIN-SUFFIX,openai.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,chatgpt.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,oaistatic.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,anthropic.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,claude.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,claudeusercontent.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,gemini.google.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,aistudio.google.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,generativelanguage.googleapis.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,perplexity.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,x.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,grok.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+- DOMAIN-SUFFIX,deepseek.com,DIRECT
+- DOMAIN-SUFFIX,douyin.com,DIRECT
+- DOMAIN-SUFFIX,iesdouyin.com,DIRECT
+- DOMAIN-SUFFIX,youtube.com,📺 国际流媒体
+- DOMAIN-SUFFIX,googlevideo.com,📺 国际流媒体
+- DOMAIN-SUFFIX,netflix.com,📺 国际流媒体
+- DOMAIN-SUFFIX,netflix.net,📺 国际流媒体
+- DOMAIN-SUFFIX,nflximg.net,📺 国际流媒体
+- DOMAIN-SUFFIX,spotify.com,📺 国际流媒体
+- RULE-SET,icloud,DIRECT
+- RULE-SET,apple,DIRECT
+- RULE-SET,google,🚀 节点选择
+- RULE-SET,proxy,🚀 节点选择
+- DOMAIN-SUFFIX,telegram.org,🚀 节点选择
+- RULE-SET,telegramcidr,🚀 节点选择,no-resolve
+- RULE-SET,direct,DIRECT
+- RULE-SET,lancidr,DIRECT
+- RULE-SET,cncidr,DIRECT
+- MATCH,🐟 漏网之鱼
