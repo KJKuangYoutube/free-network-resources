@@ -3,11 +3,9 @@
 # 适用核心：Mihomo (原 Clash.Meta) 内核 / 客户端：Clash Verge Rev, Mihomo Party
 # 核心特性：
 # 1. 多机场订阅合并聚合 (Proxy Providers)
-# 2. WireGuard (Cloudflare WARP) 落地节点（机房 IP，常被风控，不是住宅 IP）
-# 3. dialer-proxy 两跳链式代理 (前置机场过境 + WARP 落地)
-# 4. Loyalsoldier 分流规则集 (AI/流媒体/国内直连；广告 reject 集默认不启用)
+# 2. Loyalsoldier 分流规则集 (AI/流媒体/国内直连；广告 reject 集默认不启用)
 # ⚠️⚠️ 本文件是模板，不能直接导入：下面的机场 URL 是占位符，必须替换为你自己的订阅；
-#    WARP 私钥 YOUR_WARP_PRIVATE_KEY 与 secret 也必须替换。填了私人订阅后不要公开本文件。
+#    secret 也必须替换。填了私人订阅后不要公开本文件。
 # ==============================================================================
 
 mixed-port: 7890
@@ -60,35 +58,14 @@ dns:
       - 240.0.0.0/4
 
 # ------------------------------------------------------------------------------
-# 2. 本地独立落地节点 (WireGuard / Cloudflare WARP 出口)
-#    采用 Mihomo 最新推荐的 dialer-proxy 链式绑定前置中转
-# ------------------------------------------------------------------------------
-proxies:
-  - name: "🛡️ Cloudflare-WARP (落地出口)"
-    type: wireguard
-    server: engage.cloudflareclient.com
-    port: 2408
-    ip: 172.16.0.2
-    # ipv6: "YOUR_WARP_IPV6"  # 填你自己分配的 IPv6 并把顶部 ipv6/dns.ipv6 改 true；默认关
-    private-key: "YOUR_WARP_PRIVATE_KEY"
-    public-key: bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=
-    udp: true
-    mtu: 1280
-    remote-dns-resolve: true
-    dns:
-      - 1.1.1.1
-      - 1.0.0.1
-    dialer-proxy: "🛫 前置中转选择"
-
-# ------------------------------------------------------------------------------
-# 3. 机场订阅集合提供商 (Proxy Providers 聚合体)
-#    ⚠️ 下方 url 全是占位符（your-airport-*.com / YOUR_TOKEN），直接导入必报错；
+# 2. 机场订阅集合提供商 (Proxy Providers 聚合体)
+#    ⚠️ 下方 url 全是占位符（your-airport-*.com），直接导入必报错；
 #    替换为你自己的订阅链接后，本文件含私人 token，不要公开分享或提交到公开仓库。
 # ------------------------------------------------------------------------------
 proxy-providers:
   sub-airport-1:
     type: http
-    url: "https://your-airport-1.com/api/v1/client/subscribe?token=YOUR_TOKEN_HERE"
+    url: "https://your-airport-1.com/api/v1/client/subscribe?token=xxx"
     interval: 21600
     path: ./proxy_providers/airport_1.yaml
     health-check:
@@ -99,7 +76,7 @@ proxy-providers:
 
   sub-airport-2:
     type: http
-    url: "https://your-airport-2.com/link/YOUR_TOKEN?clash=3&extend=1"
+    url: "https://your-airport-2.com/link/xxx?clash=3&extend=1"
     interval: 21600
     path: ./proxy_providers/airport_2.yaml
     health-check:
@@ -121,24 +98,14 @@ proxy-providers:
 
 
 # ------------------------------------------------------------------------------
-# 4. 策略组 (Proxy Groups：包含 dialer-proxy 链式前置选择与自动聚合优选)
+# 3. 策略组 (Proxy Groups：自动聚合优选与场景分流)
 # ------------------------------------------------------------------------------
 proxy-groups:
   # 总控主策略
   - name: "🚀 节点选择"
     type: select
     proxies:
-      - "🛡️ Cloudflare-WARP (落地出口)"
       - "⚡ 自动优选 (全部订阅自动测速)"
-    use:
-      - sub-airport-1
-      - sub-airport-2
-      - sub-airport-3
-
-  # 链式代理的前置中转选择池 (WARP 节点将通过此处选中的节点进行底层连接)
-  # 前置中转手动选择（不含自动优选，避免链式出口随测速抖动）
-  - name: "🛫 前置中转选择"
-    type: select
     use:
       - sub-airport-1
       - sub-airport-2
@@ -173,11 +140,10 @@ proxy-groups:
       - sub-airport-3
 
 
-  # 细分场景：AI 专属通道（可走 WARP 链式落地；WARP 是机房 IP，不保证不触发风控）
+  # 细分场景：AI 专属通道
   - name: "🤖 AI专属 (ChatGPT/Claude/Gemini)"
     type: select
     proxies:
-      - "🛡️ Cloudflare-WARP (落地出口)"
       - "⚡ 自动优选 (全部订阅自动测速)"
 
   # 细分场景：全球流媒体 (YouTube/Netflix/Spotify)
@@ -185,14 +151,12 @@ proxy-groups:
     type: select
     proxies:
       - "⚡ 自动优选 (全部订阅自动测速)"
-      - "🛡️ Cloudflare-WARP (落地出口)"
 
   # 细分场景：国外媒体与社交平台
   - name: "🌍 国外媒体"
     type: select
     proxies:
       - "⚡ 自动优选 (全部订阅自动测速)"
-      - "🛡️ Cloudflare-WARP (落地出口)"
 
   # 漏网之鱼与未知流量
   - name: "🐟 漏网之鱼"
@@ -202,7 +166,7 @@ proxy-groups:
       - "DIRECT"
 
 # ------------------------------------------------------------------------------
-# 5. 规则集提供商 (Rule Providers - Loyalsoldier)
+# 4. 规则集提供商 (Rule Providers - Loyalsoldier)
 # 注意：规则集从 raw.githubusercontent.com 拉取，国内直连可能失败；
 # 拉不到时整组规则失效，可自行换成可达的镜像/CDN 地址（本仓库不提供镜像）。
 # ------------------------------------------------------------------------------
@@ -287,7 +251,7 @@ rule-providers:
     interval: 86400
 
 # ------------------------------------------------------------------------------
-# 6. 精细化分流规则体系 (从高到低逐级匹配)
+# 5. 精细化分流规则体系 (从高到低逐级匹配)
 # ------------------------------------------------------------------------------
 rules:
   # 本地与特殊应用直连

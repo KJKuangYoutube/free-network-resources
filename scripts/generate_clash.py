@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-KJKuang科技狂 - Clash/Mihomo 多订阅与 WireGuard 聚合生成脚本
+KJKuang科技狂 - Clash/Mihomo 多订阅聚合生成脚本
 
 功能：
 1. 用 PyYAML 读取 config.yaml（不存在时明确警告并改用 config.example.yaml 模板）
 2. 将多个机场订阅解析为 proxy-providers
-3. 注入 Cloudflare WARP 与 Proton VPN WireGuard 节点（默认关闭，见 config.example.yaml）
-4. 根据配置开启/关闭 dialer-proxy 链式中继（前置中转手动选择，不自动跳）
-5. 组装 Loyalsoldier 分流规则集，校验后原子写入 dist/clash.yaml
+3. 组装 Loyalsoldier 分流规则集，校验后原子写入 dist/clash.yaml
 
 依赖：PyYAML（pip install pyyaml，或 pip install -r requirements.txt）
-注意：生成物含有订阅 URL 与你启用的 WireGuard 私钥，私人版不要公开分享。
+注意：生成物含有订阅 URL，私人版不要公开分享。
 """
 
 import os
@@ -29,10 +27,8 @@ except ImportError:
     )
     raise SystemExit(2)
 
-PLACEHOLDER_PREFIX = "YOUR_"
 SECRET_PLACEHOLDER = "CHANGE_ME_RANDOM_SECRET"
 AUTO_GROUP = "⚡ 自动优选 (全部订阅自动测速)"
-FRONT_GROUP = "🛫 前置中转选择"
 MAIN_GROUP = "🚀 节点选择"
 AI_GROUP = "🤖 AI专属 (ChatGPT/Claude/Gemini)"
 MEDIA_GROUP = "📺 国际流媒体"
@@ -41,7 +37,7 @@ FALLBACK_GROUP = "🐟 漏网之鱼"
 HEADER = """# ==============================================================================
 # KJKuang科技狂 - 多订阅聚合与分流配置 (All-in-One Clash/Mihomo Profile)
 # 由 scripts/generate_clash.py 生成，请改 config.yaml 后重新生成，不要手改本文件。
-# ⚠️ 本文件含订阅 URL；若启用了 WARP/Proton，还含你的 WireGuard 私钥，勿公开分享。
+# ⚠️ 本文件含订阅 URL，勿公开分享私人版。
 # ⚠️ external-controller 的 secret 是占位符，导入前务必改成自己的随机字符串，
 #    或删掉 external-controller/secret 两行关闭控制接口。
 # 说明：广告拦截 reject 规则集（约 6.4MB）默认不启用；需要时自行添加
@@ -49,10 +45,6 @@ HEADER = """# ==================================================================
 #   并在 rules 最前面加 RULE-SET,reject,REJECT。
 # ==============================================================================
 """
-
-
-def is_placeholder(value: Any) -> bool:
-    return isinstance(value, str) and value.startswith(PLACEHOLDER_PREFIX)
 
 
 def load_config(path: str) -> dict[str, Any]:
@@ -82,70 +74,6 @@ def parse_airports(raw: Any) -> list[dict[str, str]]:
             airport["filter"] = str(item["filter"])
         airports.append(airport)
     return airports
-
-
-def landing_nodes(
-    standalone: dict[str, Any], chain_enable: bool, has_providers: bool
-) -> tuple[list[dict[str, Any]], list[str], bool]:
-    """返回 (proxies, 落地节点名列表, 是否有真实 IPv6)。"""
-    proxies: list[dict[str, Any]] = []
-    names: list[str] = []
-    has_ipv6 = False
-    defaults = {
-        "cloudflare_warp": {
-            "name": "Cloudflare-WARP",
-            "server": "engage.cloudflareclient.com",
-            "port": 2408,
-            "ip": "172.16.0.2",
-            "mtu": 1280,
-        },
-        "proton_wireguard": {
-            "name": "Proton-VPN-NL",
-            "server": "nl-free-01.protonvpn.net",
-            "port": 51820,
-            "ip": "10.2.0.2",
-            "mtu": 1420,
-        },
-    }
-    for key, fallback in defaults.items():
-        node = standalone.get(key) or {}
-        if not isinstance(node, dict) or not node.get("enable"):
-            continue
-        name = f"🛡️ {node.get('name') or fallback['name']} (落地出口)"
-        private_key = str(node.get("private_key") or "")
-        if not private_key or is_placeholder(private_key):
-            print(
-                f"警告：{key} 已启用但 private_key 仍是占位符，"
-                "生成物导入后该节点无法连接，请填入你自己的私钥。",
-                file=sys.stderr,
-            )
-            private_key = private_key or "YOUR_PRIVATE_KEY"
-        proxy: dict[str, Any] = {
-            "name": name,
-            "type": "wireguard",
-            "server": str(node.get("server") or fallback["server"]),
-            "port": int(node.get("port") or fallback["port"]),
-            "ip": str(node.get("ip") or fallback["ip"]),
-        }
-        ipv6 = node.get("ipv6")
-        if ipv6 and not is_placeholder(ipv6):
-            proxy["ipv6"] = str(ipv6)
-            has_ipv6 = True
-        proxy.update(
-            {
-                "private-key": private_key,
-                "public-key": str(node.get("public_key") or ""),
-                "udp": True,
-                "mtu": int(node.get("mtu") or fallback["mtu"]),
-                "remote-dns-resolve": True,
-                "dns": ["1.1.1.1", "1.0.0.1"],
-            }
-        )
-        if chain_enable and has_providers:
-            proxy["dialer-proxy"] = FRONT_GROUP
-        proxies.append(proxy)
-        names.append(name)
-    return proxies, names, has_ipv6
 
 
 def rule_providers() -> dict[str, Any]:
@@ -178,28 +106,12 @@ def rule_providers() -> dict[str, Any]:
 
 def build_config(config: dict[str, Any]) -> dict[str, Any]:
     airports = parse_airports(config.get("airports"))
-    standalone = config.get("standalone_nodes") or {}
-    if not isinstance(standalone, dict):
-        raise ValueError("standalone_nodes 必须是映射")
-    chain = config.get("chain_proxy") or {}
-    chain_enable = bool(chain.get("enable")) if isinstance(chain, dict) else False
     settings = config.get("settings") or {}
     if not isinstance(settings, dict):
         raise ValueError("settings 必须是映射")
 
     provider_names = [f"sub-{i}" for i in range(1, len(airports) + 1)]
     has_providers = bool(provider_names)
-    if chain_enable and not has_providers:
-        print(
-            "警告：chain_proxy 已开启但没有机场订阅，前置中转组不生成，"
-            "落地节点将直连。",
-            file=sys.stderr,
-        )
-
-    proxies, landing_names, has_ipv6 = landing_nodes(
-        standalone, chain_enable, has_providers
-    )
-
     providers: dict[str, Any] = {}
     for pid, airport in zip(provider_names, airports):
         provider: dict[str, Any] = {
@@ -218,13 +130,11 @@ def build_config(config: dict[str, Any]) -> dict[str, Any]:
         }
         providers[pid] = provider
 
-    # 策略组：无机场时不生成 url-test/前置组，绝不生成 use: [DIRECT] 这类非法组；
-    # 无落地节点时 AI/流媒体回退到自动优选或 DIRECT，组内不留空项。
+    # 策略组：无机场时不生成 url-test 组，绝不生成 use: [DIRECT] 这类非法组；
+    # AI/流媒体走自动优选，无机场时回退 DIRECT，组内不留空项。
     auto_or_direct = [AUTO_GROUP] if has_providers else ["DIRECT"]
-    main_proxies = landing_names + auto_or_direct
-    if not has_providers and landing_names:
-        main_proxies = landing_names + ["DIRECT"]
-    scene_proxies = landing_names + auto_or_direct
+    main_proxies = auto_or_direct
+    scene_proxies = auto_or_direct
 
     groups: list[dict[str, Any]] = []
     main_group: dict[str, Any] = {
@@ -236,11 +146,6 @@ def build_config(config: dict[str, Any]) -> dict[str, Any]:
         main_group["use"] = provider_names
     groups.append(main_group)
 
-    if has_providers and chain_enable:
-        # 前置中转只手动选，不含自动优选，避免链式出口随测速抖动
-        groups.append(
-            {"name": FRONT_GROUP, "type": "select", "use": provider_names}
-        )
     if has_providers:
         groups.append(
             {
@@ -254,7 +159,7 @@ def build_config(config: dict[str, Any]) -> dict[str, Any]:
             }
         )
 
-    # AI/流媒体不嵌套「节点选择」，避免递归选回落地节点自环
+    # AI/流媒体不嵌套「节点选择」，避免递归自环
     groups.append({"name": AI_GROUP, "type": "select", "proxies": scene_proxies})
     groups.append(
         {"name": MEDIA_GROUP, "type": "select", "proxies": list(reversed(scene_proxies))}
@@ -268,7 +173,7 @@ def build_config(config: dict[str, Any]) -> dict[str, Any]:
         "allow-lan": False,
         "mode": "rule",
         "log-level": "info",
-        "ipv6": has_ipv6,
+        "ipv6": False,
     }
     controller = settings.get("external_controller", "127.0.0.1:9090")
     if controller:
@@ -278,7 +183,7 @@ def build_config(config: dict[str, Any]) -> dict[str, Any]:
     result["dns"] = {
         "enable": True,
         "listen": "127.0.0.1:1053",
-        "ipv6": has_ipv6,
+        "ipv6": False,
         "enhanced-mode": "fake-ip",
         "fake-ip-range": "198.18.0.1/16",
         "fake-ip-filter": [
@@ -310,7 +215,6 @@ def build_config(config: dict[str, Any]) -> dict[str, Any]:
             "ipcidr": ["240.0.0.0/4"],
         },
     }
-    result["proxies"] = proxies
     if providers:
         result["proxy-providers"] = providers
     result["proxy-groups"] = groups
@@ -401,8 +305,8 @@ def main(argv: list[str] | None = None) -> int:
         target_config = example_file
         print(
             "警告：未找到 config.yaml，改用 config.example.yaml 模板生成。\n"
-            "      生成的 dist/clash.yaml 只是模板（公开小源、无私人订阅、"
-            "WARP/Proton/链式默认关），不是你的个人配置。\n"
+            "      生成的 dist/clash.yaml 只是模板（公开小源、无私人订阅），"
+            "不是你的个人配置。\n"
             "      要用自己的订阅，请复制 config.example.yaml 为 config.yaml 后填写，"
             "且不要把 config.yaml 提交到公开仓库。",
             file=sys.stderr,
