@@ -1,14 +1,5 @@
-# 私人配置：含机场订阅链接与 WireGuard 私钥，绝不要提交到公开仓库
-config.yaml
-config.yml
+# 私人配置不要提交到公开仓库
 *.local.yaml
-
-# 客户端运行时下载的订阅与规则集缓存
-proxy_providers/
-ruleset/
-cache.db
-*.mmdb
-geoip.metadb
 
 # Python
 __pycache__/

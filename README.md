@@ -25,11 +25,10 @@
 ## 目录 (Table of Contents)
 
 - [一、 公益与免费网络测试服务商精选](#一-公益与免费网络测试服务商精选)
-- [一·五、 公开订阅聚合与二维码（扫码即用）](#一五-公开订阅聚合与二维码扫码即用)
-- [二、 核心配置中心：在线多源生成器、小火箭通用规则与云端聚合流水线](#二-核心配置中心在线多源生成器小火箭通用规则与云端聚合流水线)
-- [四、 主流全平台客户端推荐与调优](#四-主流全平台客户端推荐与调优)
-- [五、 常见问题排查 (FAQ)](#五-常见问题排查-faq)
-- [六、 社区贡献与节点失效反馈](#六-社区贡献与节点失效反馈)
+- [二、 核心配置中心：在线多源生成器与小火箭通用规则](#二-核心配置中心在线多源生成器与小火箭通用规则)
+- [三、 主流全平台客户端推荐与调优](#三-主流全平台客户端推荐与调优)
+- [四、 常见问题排查 (FAQ)](#四-常见问题排查-faq)
+- [五、 社区贡献与节点失效反馈](#五-社区贡献与节点失效反馈)
 
 ---
 
@@ -55,34 +54,9 @@
 
 ---
 
-## 一·五、 公开订阅聚合与二维码（扫码即用）
+## 二、 核心配置中心：在线多源生成器与小火箭通用规则
 
-本仓库的聚合订阅只聚合下面 5 个公开源的**链接**（proxy-provider），不把几千个节点塞进一个文件；导入后客户端自己拉取各源节点，本仓库的规则负责分流。健康检查为 lazy 模式（组被使用时才测）、自动优选间隔 3600 秒，大包源（anaer、0xRadikal）已做地区过滤，避免频繁全量测速把手机和路由器打满。自己 Fork 生成时 `config.example.yaml` 默认只开 3 个小源，两个大包源默认注释关闭。
-
-> ⚠️ 公开聚合源质量参差、死节点多，导入后先小范围测速再用，不要点全部测速；敏感账号不要走这些节点。
->
-> 二维码与链接同步未做自动校验：扫码后请核对跳转链接与下方文字链接一致再导入。
-
-### 聚合订阅（推荐扫这个）
-
-```text
-https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dist/clash.yaml
-```
-
-<img src="./assets/qr-aggregate.svg" width="120" alt="聚合订阅二维码" />
-
-### 各源单独订阅
-
-| free18 | radarhub | anaer | 0xRadikal | vxiaov |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="./assets/qr-free18.svg" width="80" /> | <img src="./assets/qr-radarhub.svg" width="80" /> | <img src="./assets/qr-anaer.svg" width="80" /> | <img src="./assets/qr-0xradikal.svg" width="80" /> | <img src="./assets/qr-vxiaov.svg" width="80" /> |
-| [链接](https://raw.githubusercontent.com/free18/v2ray/main/c.yaml) | [链接](https://radarhub.top/clash.yaml) | [链接](https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml) | [链接](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | [链接](https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml) |
-
----
-
-## 二、 核心配置中心：在线多源生成器、小火箭通用规则与云端聚合流水线
-
-本项目同时提供 **在线多源聚合生成器**、**小火箭通用规则配置** 与 **GitHub Actions 云端订阅聚合器**：
+本项目同时提供 **在线多源生成器** 与 **小火箭通用规则配置**：
 
 ---
 
@@ -92,7 +66,7 @@ https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dis
 * **在线工具直达入口**：👉 **[https://kjkuang.win/tools/clash-merger ↗](https://kjkuang.win/tools/clash-merger)**
 * **三大核心优势**：
   * **完全免代码**：只需在网页文本框中粘贴你的 1~5 个机场订阅地址，一键点击「生成并下载」即可获得标准 YAML 配置文件；
-  * **隐私说明**：该工具自称纯浏览器前端解析、不上传订阅；本仓库未对其做代码审计，粘贴私人订阅 token 前请自行核查，或改用本地脚本 `scripts/generate_clash.py` 生成。
+  * **隐私说明**：该工具自称纯浏览器前端解析、不上传订阅；本仓库未对其做代码审计，粘贴私人订阅 token 前请自行核查。
 
 ---
 
@@ -124,46 +98,16 @@ https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dis
 
 ---
 
-### 🚀 3. Clash / Mihomo 多订阅聚合器 (私有仓库生成)
-
-如果你手里有多个机场订阅，想整合进同一个订阅里，可以在**你自己的私有仓库**里用本项目的脚本生成。
-
-> 🔴 **私人订阅不要填进公开 Fork**：Fork 公开仓库的可见性跟随原仓库，你填进 `config.yaml` 的私人订阅 token、以及生成的 `dist/clash.yaml`（含订阅 URL）都会公开。要用私人订阅，先新建一个**私有仓库**，把本项目文件复制进去再填；公开 Fork 里只能放公开源。`config.yaml` 已被 `.gitignore` 忽略，但生成物 `dist/clash.yaml` 不在忽略名单内，提交前务必确认里面没有你的私人订阅。
-
-#### 3 步走（私有仓库）：
-1. **建私有仓库**：在你自己的 GitHub 账号下新建**私有**仓库，把本项目文件复制进去（只用公开源的话也可以直接 Fork）；
-2. **填写你的专属配置**：
-   * 复制 `config.example.yaml` 为 **`config.yaml`**（默认只开 3 个小源，大包源 anaer/0xRadikal 默认注释关闭）；
-   * 在里面填入你自己的各个机场订阅链接；
-3. **自动生成订阅**：
-   * 仓库内置的 GitHub Actions 每天运行一次（UTC 0 点），模板有变化时生成 `dist/clash.yaml` 并提交；模板不变则不提交；
-   * 私有仓库的 raw 链接需要鉴权，不能当公开订阅链接直接填进客户端；把生成的 `dist/clash.yaml` 下载到本地导入，或用你自己的私有分发方式。公开 Fork 的链接形如：
-     ```text
-     https://raw.githubusercontent.com/你的GitHub用户名/free-network-resources/main/dist/clash.yaml
-     ```
-   * 导入 **Clash Verge Rev** 或 **Mihomo Party** 后即可多机场聚合、自动测速优选与规则分流。生成前先 `pip install pyyaml`（见 `requirements.txt`）。
-
----
-
-### ⚡ 4. 预制聚合模板文件 (`all-in-one-relay.yaml`)
-
-如果你不想用脚本，只想本地测试或参考语法：
-* **配置源文件**：[`profiles/all-in-one-relay.yaml`](./profiles/all-in-one-relay.yaml)
-* 支持多订阅合并。**⚠️ 它是模板、不能直接导入**：里面的机场 URL 是占位符（`your-airport-*.com`），`secret` 也是占位符，必须先替换为你自己的再导入；填了私人订阅后不要公开该文件。
-
 ### 📁 文件选用决策表
 
 | 你想做什么 | 用哪个文件 | 说明 |
 | :--- | :--- | :--- |
-| 直接用公开聚合订阅（Clash/Mihomo） | `dist/clash.yaml` | 含 5 个公开源；`secret` 是占位符，导入前替换 |
-| 用自己的机场订阅生成聚合配置 | `config.example.yaml` → `config.yaml` + `scripts/generate_clash.py` | 私人订阅只放私有仓库；默认只开小源 |
-| 手工改一份聚合模板 | `profiles/all-in-one-relay.yaml` | 占位机场 URL 必须替换，不能直接导入 |
 | 小火箭（Shadowrocket）规则 | `profiles/kjkuang.conf` | 与 `profiles/shadowrocket.conf` 内容字节一致，任选其一；不含节点 |
 | 小火箭规则（备用名） | `profiles/shadowrocket.conf` | 同上，两份保持同步 |
 
 ---
 
-## 四、 主流全平台客户端推荐与调优
+## 三、 主流全平台客户端推荐与调优
 
 | 平台分类 | 推荐客户端 | 官方项目地址 | 核心亮点 |
 | :--- | :--- | :--- | :--- |
@@ -182,11 +126,11 @@ https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dis
 
 ---
 
-## 五、 常见问题排查 (FAQ)
+## 四、 常见问题排查 (FAQ)
 
 #### Q1: 导入订阅后节点连通性测试全部显示超时 (Timeout)？
 - **排查步骤**：
-  1. 检查本地网络 DNS 是否遭遇运营商劫持。本仓库 Clash 配置的 `nameserver` 是明文 `223.5.5.5`/`119.29.29.29`，`fallback` 是 `https://1.1.1.1/dns-query` 等 DoH；排查时可尝试把本地解析改成 DoH `https://223.5.5.5/dns-query` 对比；
+  1. 检查本地网络 DNS 是否遭遇运营商劫持。排查时可尝试把本地解析改成 DoH（如 `https://223.5.5.5/dns-query`）对比；
   2. 确认订阅链接是否已过期，可尝试手动在浏览器打开该链接确认是否有有效节点数据返回；
   3. 切换至 TCP 协议节点测试排查是否为本地网络 UDP 封锁。
 
@@ -195,7 +139,7 @@ https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dis
 
 ---
 
-## 六、 社区贡献与节点失效反馈
+## 五、 社区贡献与节点失效反馈
 
 欢迎全球开发者与网络极客共同维护本资源库：
 - **提交新资源**：欢迎提交 [Pull Request](https://github.com/KJKuangYoutube/free-network-resources/pulls) 分享长期稳定的优质测试节点；
