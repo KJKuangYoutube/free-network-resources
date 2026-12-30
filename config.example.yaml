@@ -1,0 +1,79 @@
+# ==============================================================================
+# KJKuang科技狂 聚合器配置模板 (Aggregator Configuration)
+# 复制本文件并重命名为 config.yaml，填入你自己的实际订阅与节点参数即可生效。
+#
+# ⚠️ 安全警告：
+# 1. config.yaml 里是你的私人订阅链接和 WireGuard 私钥，绝不要提交到公开仓库。
+#    本仓库 .gitignore 已忽略 config.yaml；要填私人订阅，请用私有仓库，
+#    不要 Fork 公开仓库后把私人订阅填进去公开（Fork 的可见性跟随原仓库）。
+# 2. 生成的 dist/clash.yaml 同样含有订阅 URL（和你启用的 WireGuard 私钥），
+#    私人版生成物也不要公开分享。
+# 3. 本仓库旧版本曾公开过一枚 WARP 私钥：旧身份必须作废、重新注册轮换，
+#    只删文件不算处理（Git 历史里仍可查到）。模板里只有占位符，不要恢复旧值。
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. 机场订阅列表 (支持任意数量，名称可自定义)
+#    默认只开小源；anaer / 0xRadikal 是大包源（节点多、测速重），
+#    默认注释关闭，需要时取消注释，并保留 filter 做地区过滤。
+# ------------------------------------------------------------------------------
+airports:
+  - name: "free18"
+    url: "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
+  - name: "radarhub"
+    url: "https://radarhub.top/clash.yaml"
+  - name: "vxiaov"
+    url: "https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml"
+  # 大包源（默认关）：filter 同时认中文地区名与英文别名/代码，上游改名不易空组
+  # - name: "anaer"
+  #   url: "https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml"
+  #   filter: "美国|香港|日本|韩国|新加坡|台湾|(?i)united states|hong ?kong|japan|korea|singapore|taiwan|\\b(US|HK|JP|KR|SG|TW)\\b"
+  # - name: "0xRadikal"
+  #   url: "https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml"
+  #   filter: "^(US|HK|JP|KR|SG|TW)([ _\\-]|$)|(?i)united states|hong ?kong|japan|korea|singapore|taiwan|美国|香港|日本|韩国|新加坡|台湾"
+
+# ------------------------------------------------------------------------------
+# 2. 独立节点 (Cloudflare WARP 或 Proton VPN WireGuard 出口)
+#    默认全部关闭；填好你自己的密钥后再把 enable 改为 true。
+#    WARP 是机房 IP、常被站点风控，不是住宅 IP；Proton 示例节点在荷兰（NL），
+#    Proton 公司在瑞士，不要把节点国家写成瑞士。
+# ------------------------------------------------------------------------------
+standalone_nodes:
+  # Cloudflare WARP 官方 WireGuard 节点（私钥本地生成，勿用不明第三方页面代生成）
+  cloudflare_warp:
+    enable: false
+    name: "Cloudflare-WARP"
+    server: "engage.cloudflareclient.com"
+    port: 2408
+    ip: "172.16.0.2"
+    # 分配给你的 WARP IPv6；没有或不用 IPv6 就保持占位，脚本会省略该字段
+    ipv6: "YOUR_WARP_IPV6"
+    private_key: "YOUR_WARP_PRIVATE_KEY" # 替换为你自己注册的 WARP 私钥，勿公开
+    public_key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=" # Cloudflare WARP 服务端公钥（公开值）
+    mtu: 1280 # WARP 常用值，避免链式/隧道叠加时分片；直连稳定时可尝试调高
+
+  # Proton VPN 免费 WireGuard 节点（从 Proton 网页后台下载配置后填入）
+  proton_wireguard:
+    enable: false
+    name: "Proton-VPN-NL" # NL = 荷兰节点，与下面 server 的 nl- 前缀一致
+    server: "nl-free-01.protonvpn.net"
+    port: 51820
+    ip: "10.2.0.2"
+    private_key: "YOUR_PROTON_PRIVATE_KEY" # 替换为 Proton 后台给你的私钥，勿公开
+    public_key: "YOUR_PROTON_PUBLIC_KEY" # 替换为 Proton 后台给你的服务端公钥（与 WARP 的不同）
+    mtu: 1420 # WireGuard 标准常用值；链式中继下不稳定可降到 1280
+
+# ------------------------------------------------------------------------------
+# 3. 链式中继设置 (两跳中继：前置机场穿墙 + WARP/Proton 落地)
+#    默认关闭；开启前先确认独立节点已填好自己的密钥且前置订阅可用。
+# ------------------------------------------------------------------------------
+chain_proxy:
+  enable: false
+
+# ------------------------------------------------------------------------------
+# 4. 可选设置（不写则用脚本默认值；DNS 与分流规则在脚本模板内，不在此配置）
+# ------------------------------------------------------------------------------
+# settings:
+#   mixed_port: 7890
+#   external_controller: "127.0.0.1:9090" # 只绑本机；不需要面板可设为 "" 关闭
+#   secret: "CHANGE_ME_RANDOM_SECRET"    # 务必改成你自己的随机字符串

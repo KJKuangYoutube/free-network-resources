@@ -1,0 +1,342 @@
+# ==============================================================================
+# KJKuang科技狂 官方聚合分流配置 (All-in-One Aggregated & Relay Profile)
+# 适用核心：Mihomo (原 Clash.Meta) 内核 / 客户端：Clash Verge Rev, Mihomo Party
+# 核心特性：
+# 1. 多机场订阅合并聚合 (Proxy Providers)
+# 2. WireGuard (Cloudflare WARP) 落地节点（机房 IP，常被风控，不是住宅 IP）
+# 3. dialer-proxy 两跳链式代理 (前置机场过境 + WARP 落地)
+# 4. Loyalsoldier 分流规则集 (AI/流媒体/国内直连；广告 reject 集默认不启用)
+# ⚠️⚠️ 本文件是模板，不能直接导入：下面的机场 URL 是占位符，必须替换为你自己的订阅；
+#    WARP 私钥 YOUR_WARP_PRIVATE_KEY 与 secret 也必须替换。填了私人订阅后不要公开本文件。
+# ==============================================================================
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+# 控制接口只绑本机；secret 必须改成你自己的随机字符串，不需要面板可删掉这两行
+external-controller: 127.0.0.1:9090
+secret: "CHANGE_ME_RANDOM_SECRET"
+
+# ------------------------------------------------------------------------------
+# 1. DNS 模块优化 (Fake-IP 防泄漏架构)
+# ------------------------------------------------------------------------------
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.localhost"
+    - "stun.*"
+    - "time.*"
+    - "ntp.*"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "+.apple.com"
+    - "+.icloud.com"
+    - "+.weixin.qq.com"
+    - "+.servicewechat.com"
+    - "+.nintendo.net"
+    - "+.playstation.net"
+    - "+.xboxlive.com"
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+    - tls://8.8.8.8
+  # fallback-filter 的 geoip 判断需客户端下载 GeoIP 库，首启可能较慢；
+  # ipcidr 仅覆盖 240.0.0.0/4 保留段，污染 IP 覆盖有限，海外域名主要靠 fallback DoH
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+
+# ------------------------------------------------------------------------------
+# 2. 本地独立落地节点 (WireGuard / Cloudflare WARP 出口)
+#    采用 Mihomo 最新推荐的 dialer-proxy 链式绑定前置中转
+# ------------------------------------------------------------------------------
+proxies:
+  - name: "🛡️ Cloudflare-WARP (落地出口)"
+    type: wireguard
+    server: engage.cloudflareclient.com
+    port: 2408
+    ip: 172.16.0.2
+    # ipv6: "YOUR_WARP_IPV6"  # 填你自己分配的 IPv6 并把顶部 ipv6/dns.ipv6 改 true；默认关
+    private-key: "YOUR_WARP_PRIVATE_KEY"
+    public-key: bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=
+    udp: true
+    mtu: 1280
+    remote-dns-resolve: true
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    dialer-proxy: "🛫 前置中转选择"
+
+# ------------------------------------------------------------------------------
+# 3. 机场订阅集合提供商 (Proxy Providers 聚合体)
+#    ⚠️ 下方 url 全是占位符（your-airport-*.com / YOUR_TOKEN），直接导入必报错；
+#    替换为你自己的订阅链接后，本文件含私人 token，不要公开分享或提交到公开仓库。
+# ------------------------------------------------------------------------------
+proxy-providers:
+  sub-airport-1:
+    type: http
+    url: "https://your-airport-1.com/api/v1/client/subscribe?token=YOUR_TOKEN_HERE"
+    interval: 21600
+    path: ./proxy_providers/airport_1.yaml
+    health-check:
+      enable: true
+      lazy: true
+      interval: 3600
+      url: http://www.gstatic.com/generate_204
+
+  sub-airport-2:
+    type: http
+    url: "https://your-airport-2.com/link/YOUR_TOKEN?clash=3&extend=1"
+    interval: 21600
+    path: ./proxy_providers/airport_2.yaml
+    health-check:
+      enable: true
+      lazy: true
+      interval: 3600
+      url: http://www.gstatic.com/generate_204
+
+  sub-airport-3:
+    type: http
+    url: "https://your-airport-3.com/sub/clash.yaml"
+    interval: 21600
+    path: ./proxy_providers/airport_3.yaml
+    health-check:
+      enable: true
+      lazy: true
+      interval: 3600
+      url: http://www.gstatic.com/generate_204
+
+
+# ------------------------------------------------------------------------------
+# 4. 策略组 (Proxy Groups：包含 dialer-proxy 链式前置选择与自动聚合优选)
+# ------------------------------------------------------------------------------
+proxy-groups:
+  # 总控主策略
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "🛡️ Cloudflare-WARP (落地出口)"
+      - "⚡ 自动优选 (全部订阅自动测速)"
+    use:
+      - sub-airport-1
+      - sub-airport-2
+      - sub-airport-3
+
+  # 链式代理的前置中转选择池 (WARP 节点将通过此处选中的节点进行底层连接)
+  # 前置中转手动选择（不含自动优选，避免链式出口随测速抖动）
+  - name: "🛫 前置中转选择"
+    type: select
+    use:
+      - sub-airport-1
+      - sub-airport-2
+      - sub-airport-3
+
+  # 全局订阅延迟最低节点自动优选
+  - name: "⚡ 自动优选 (全部订阅自动测速)"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 3600
+    lazy: true
+    tolerance: 100
+    use:
+      - sub-airport-1
+      - sub-airport-2
+      - sub-airport-3
+
+  # 单独订阅专区 (按需展开)
+  - name: "🛫 订阅一专区"
+    type: select
+    use:
+      - sub-airport-1
+
+  - name: "🛫 订阅二专区"
+    type: select
+    use:
+      - sub-airport-2
+
+  - name: "🛫 订阅三专区"
+    type: select
+    use:
+      - sub-airport-3
+
+
+  # 细分场景：AI 专属通道（可走 WARP 链式落地；WARP 是机房 IP，不保证不触发风控）
+  - name: "🤖 AI专属 (ChatGPT/Claude/Gemini)"
+    type: select
+    proxies:
+      - "🛡️ Cloudflare-WARP (落地出口)"
+      - "⚡ 自动优选 (全部订阅自动测速)"
+
+  # 细分场景：全球流媒体 (YouTube/Netflix/Spotify)
+  - name: "📺 国际流媒体"
+    type: select
+    proxies:
+      - "⚡ 自动优选 (全部订阅自动测速)"
+      - "🛡️ Cloudflare-WARP (落地出口)"
+
+  # 细分场景：国外媒体与社交平台
+  - name: "🌍 国外媒体"
+    type: select
+    proxies:
+      - "⚡ 自动优选 (全部订阅自动测速)"
+      - "🛡️ Cloudflare-WARP (落地出口)"
+
+  # 漏网之鱼与未知流量
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "DIRECT"
+
+# ------------------------------------------------------------------------------
+# 5. 规则集提供商 (Rule Providers - Loyalsoldier)
+# 注意：规则集从 raw.githubusercontent.com 拉取，国内直连可能失败；
+# 拉不到时整组规则失效，可自行换成可达的镜像/CDN 地址（本仓库不提供镜像）。
+# ------------------------------------------------------------------------------
+rule-providers:
+  # reject 广告集约 6.4MB，默认不启用；需要时取消下面注释，
+  # 并在 rules 最前面加：- RULE-SET,reject,REJECT
+  # reject:
+  #   type: http
+  #   behavior: domain
+  #   url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt"
+  #   path: ./ruleset/reject.yaml
+  #   interval: 86400
+
+  icloud:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/icloud.txt"
+    path: ./ruleset/icloud.yaml
+    interval: 86400
+
+  apple:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt"
+    path: ./ruleset/apple.yaml
+    interval: 86400
+
+  google:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt"
+    path: ./ruleset/google.yaml
+    interval: 86400
+
+  proxy:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt"
+    path: ./ruleset/proxy.yaml
+    interval: 86400
+
+  direct:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt"
+    path: ./ruleset/direct.yaml
+    interval: 86400
+
+  private:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt"
+    path: ./ruleset/private.yaml
+    interval: 86400
+
+  telegramcidr:
+    type: http
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt"
+    path: ./ruleset/telegramcidr.yaml
+    interval: 86400
+
+  cncidr:
+    type: http
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt"
+    path: ./ruleset/cncidr.yaml
+    interval: 86400
+
+  lancidr:
+    type: http
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt"
+    path: ./ruleset/lancidr.yaml
+    interval: 86400
+
+  applications:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt"
+    path: ./ruleset/applications.yaml
+    interval: 86400
+
+# ------------------------------------------------------------------------------
+# 6. 精细化分流规则体系 (从高到低逐级匹配)
+# ------------------------------------------------------------------------------
+rules:
+  # 本地与特殊应用直连
+  - RULE-SET,applications,DIRECT
+  - RULE-SET,private,DIRECT
+
+  # 广告拦截 reject 默认不启用（见 rule-providers 处注释，启用时放 rules 最前面）
+
+  # AI 平台专属分流
+  - DOMAIN-SUFFIX,openai.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,oaistatic.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,anthropic.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,claude.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,aistudio.google.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,claudeusercontent.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,gemini.google.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,perplexity.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,x.ai,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  - DOMAIN-SUFFIX,grok.com,🤖 AI专属 (ChatGPT/Claude/Gemini)
+  # DeepSeek 是国内服务，直连，不走 AI 组
+  - DOMAIN-SUFFIX,deepseek.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,iesdouyin.com,DIRECT
+
+  # 国际流媒体
+  - DOMAIN-SUFFIX,youtube.com,📺 国际流媒体
+  - DOMAIN-SUFFIX,googlevideo.com,📺 国际流媒体
+  - DOMAIN-SUFFIX,netflix.com,📺 国际流媒体
+  - DOMAIN-SUFFIX,netflix.net,📺 国际流媒体
+  - DOMAIN-SUFFIX,nflximg.net,📺 国际流媒体
+  - DOMAIN-SUFFIX,spotify.com,📺 国际流媒体
+
+  # 苹果服务直连（外区 Apple 服务/Apple Intelligence 可能受影响，介意可改走节点选择）
+  - RULE-SET,icloud,DIRECT
+  - RULE-SET,apple,DIRECT
+
+  # 常用海外与被墙域名
+  - RULE-SET,google,🚀 节点选择
+  - RULE-SET,proxy,🚀 节点选择
+  - DOMAIN-SUFFIX,telegram.org,🚀 节点选择
+  - RULE-SET,telegramcidr,🚀 节点选择,no-resolve
+
+  # 大陆本地直连与局域网 IP
+  - RULE-SET,direct,DIRECT
+  - RULE-SET,lancidr,DIRECT
+  - RULE-SET,cncidr,DIRECT
+
+  # 兜底匹配
+  - MATCH,🐟 漏网之鱼
