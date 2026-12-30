@@ -69,17 +69,17 @@
 https://raw.githubusercontent.com/KJKuangYoutube/free-network-resources/main/dist/clash.yaml
 ```
 
-<img src="./assets/qr-aggregate.svg" width="180" alt="聚合订阅二维码" />
+<img src="./assets/qr-aggregate.svg" width="120" alt="聚合订阅二维码" />
 
 ### 各源单独订阅
 
 | 来源 | 链接 | 二维码 |
 | :--- | :--- | :--- |
-| **free18** | [订阅链接](https://raw.githubusercontent.com/free18/v2ray/main/c.yaml) | <img src="./assets/qr-free18.svg" width="120" alt="free18 二维码" /> |
-| **radarhub** | [订阅链接](https://radarhub.top/clash.yaml) | <img src="./assets/qr-radarhub.svg" width="120" alt="radarhub 二维码" /> |
-| **anaer** | [订阅链接](https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml) | <img src="./assets/qr-anaer.svg" width="120" alt="anaer 二维码" /> |
-| **0xRadikal** | [订阅链接](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | <img src="./assets/qr-0xradikal.svg" width="120" alt="0xRadikal 二维码" /> |
-| **vxiaov** | [订阅链接](https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml) | <img src="./assets/qr-vxiaov.svg" width="120" alt="vxiaov 二维码" /> |
+| **free18** | [订阅链接](https://raw.githubusercontent.com/free18/v2ray/main/c.yaml) | <img src="./assets/qr-free18.svg" width="80" alt="free18 二维码" /> |
+| **radarhub** | [订阅链接](https://radarhub.top/clash.yaml) | <img src="./assets/qr-radarhub.svg" width="80" alt="radarhub 二维码" /> |
+| **anaer** | [订阅链接](https://raw.githubusercontent.com/anaer/Sub/main/clash.yaml) | <img src="./assets/qr-anaer.svg" width="80" alt="anaer 二维码" /> |
+| **0xRadikal** | [订阅链接](https://raw.githubusercontent.com/0xRadikal/Free-v2ray-Configs/main/verified/clash.yaml) | <img src="./assets/qr-0xradikal.svg" width="80" alt="0xRadikal 二维码" /> |
+| **vxiaov** | [订阅链接](https://raw.githubusercontent.com/vxiaov/free_proxies/main/clash/clash.provider.yaml) | <img src="./assets/qr-vxiaov.svg" width="80" alt="vxiaov 二维码" /> |
 
 ---
 
