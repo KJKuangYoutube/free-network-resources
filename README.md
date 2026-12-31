@@ -25,10 +25,11 @@
 ## 目录 (Table of Contents)
 
 - [一、 公益与免费网络测试服务商精选](#一-公益与免费网络测试服务商精选)
-- [二、 核心配置中心：在线多源生成器与小火箭通用规则](#二-核心配置中心在线多源生成器与小火箭通用规则)
-- [三、 主流全平台客户端推荐与调优](#三-主流全平台客户端推荐与调优)
-- [四、 常见问题排查 (FAQ)](#四-常见问题排查-faq)
-- [五、 社区贡献与节点失效反馈](#五-社区贡献与节点失效反馈)
+- [二、 国际大厂官方原生 WireGuard 节点提取](#二-国际大厂官方原生-wireguard-节点提取)
+- [三、 核心配置中心：在线多源生成器与小火箭通用规则](#三-核心配置中心在线多源生成器与小火箭通用规则)
+- [四、 多功能客户端推荐与调优](#四-多功能客户端推荐与调优)
+- [五、 常见问题排查 (FAQ)](#五-常见问题排查-faq)
+- [六、 社区贡献与节点失效反馈](#六-社区贡献与节点失效反馈)
 
 ---
 
@@ -56,7 +57,37 @@
 
 > 说明：之前收集的免费节点聚合订阅和二维码已删除，因为大部分节点不能使用、太麻烦。本仓库只保留免费服务商表格和小火箭规则配置。
 
-## 二、 核心配置中心：在线多源生成器与小火箭通用规则
+## 二、 国际大厂官方原生 WireGuard 节点提取
+
+公共免费节点最大的痛点是 **“IP 机房恶名度高，频繁触发 Cloudflare 盾牌与 ChatGPT/Claude 人机风控”**。  
+一种缓解办法是直接从大厂提取官方 WireGuard 节点。注意 WARP 出口是 Cloudflare 的机房 IP，不是住宅 IP，仍常被站点风控：
+
+### 1. Cloudflare WARP 官方原生出口 (WireGuard Generator)
+* **配置文件提取工具**：[lanrat.github.io/wireguard-warp-generator ↗](https://lanrat.github.io/wireguard-warp-generator/)
+* **⚠️ 生成器风险**：这是第三方网页工具，你的私钥在该页面生成。优先用本地工具/官方客户端在自己设备上生成；要用网页生成器，先核对它是否开源、能否离线运行，生成后不要把私钥贴给任何人或提交到公开仓库。
+* **特点**：
+  * 调用 Cloudflare 官方 API 注册免费身份；
+  * 生成包含公钥、私钥与分配 IPv4/IPv6 的标准 `.conf` 配置文件；
+  * 出口为 Cloudflare 机房 IP，部分站点会风控或要求验证码，不保证解锁任何服务。
+
+### 2. Proton VPN 官方免费节点 (瑞士公司，示例节点在荷兰)
+* **获取入口**：[account.proton.me/u/1/vpn/WireGuard ↗](https://account.proton.me/u/1/vpn/WireGuard)
+* **核心优势**：
+  * Proton 公司在瑞士；本仓库示例配置的节点在荷兰（NL，`nl-free-01`），不要把节点国家写成瑞士；
+  * Proton 宣称零日志（No-Logs）政策，以其官网政策与审计说明为准；
+  * 后台可直接下载官方 WireGuard 配置文件，导入即用。
+
+### 3. sing-box 官方客户端 (官方内核，远程配置文件)
+* **官方项目**：[SagerNet/sing-box ↗](https://github.com/SagerNet/sing-box)
+* **特点**：
+  * 官方内核加官方客户端，没有第三方套壳花活，协议支持以官方为准；
+  * 远程配置文件扫码导入，配置更新后客户端刷新即可，分流规则写在配置文件里；
+  * 适合自己维护一份配置、节点和分流自己掌控的人；多功能客户端的自动测速、订阅管理等花活它不做。
+  * 本身支持 WireGuard 端点，上面提取的 WARP、Proton 官方 WireGuard 配置可以写进 sing-box 配置当出口，不用再开一个 WireGuard 客户端；链式代理在配置里用 detour 指定前置出口，跳板和落地自己拼。
+
+---
+
+## 三、 核心配置中心：在线多源生成器与小火箭通用规则
 
 本项目同时提供 **在线多源生成器** 与 **小火箭通用规则配置**：
 
@@ -109,15 +140,15 @@
 
 ---
 
-## 三、 主流全平台客户端推荐与调优
+## 四、 多功能客户端推荐与调优
 
 | 平台分类 | 推荐客户端 | 官方项目地址 | 核心亮点 |
 | :--- | :--- | :--- | :--- |
-| **桌面全能机皇 (Win/Mac/Linux)** | **Clash Verge Rev** | [clash-verge-rev ↗](https://github.com/clash-verge-rev/clash-verge-rev) | Tauri+Rust 超轻量架构，Mihomo 原生全协议驱动，支持 TUN 模式与脚本覆写。 |
-| **跨平台统一体验 (iOS/Android/PC)** | **Karing** | [Karing 官方 ↗](https://github.com/KaringX/karing) | 原生支持 iOS、Android、Mac、Win，全格式订阅自动识别。 |
-| **移动极客首选 (iOS/iPadOS)** | **Shadowrocket (小火箭)** | [App Store ↗](https://apps.apple.com/app/shadowrocket/id932747118) | 经典国民级神器，支持首条命中规则流水线、Fallback 策略组与局域网代理共享。 |
-| 安卓 / 桌面轻量 (Android/Win/Mac/Linux) | **FlClash** | [FlClash 官方 ↗](https://github.com/concord-net/FlClash) | Flutter 跨平台，0.9.6 起换 Rust 内核 Concord（读 Mihomo 配置），官方称 CPU 与内存占用更低（据其发布说明，引用前请复核）；支持订阅导入、扫码导入与 TUN。**注意：0.9.6 起仪表盘会自动拿出口 IP 去问 iplocate、ipquery、proxycheck 等 IP 数据库打分（缓存 3 天、暂无关闭开关，备用源 ip-api.com 还是明文 http）；查分就是把「这个 IP 正有人当代理用」实时报给数据库，介意的人慎用，或只在不重要的节点上用。** |
-| **新一代核心先锋 (多平台)** | **Hiddify** | [hiddify-app ↗](https://github.com/hiddify/hiddify-app) | Sing-box 原生内核驱动，高丢包网络下 Hysteria 2 / TUIC v5 抗干扰能力极强。 |
+| **桌面全能机皇 (Win/Mac/Linux)** | **Clash Verge Rev** | [clash-verge-rev ↗](https://github.com/clash-verge-rev/clash-verge-rev) | Tauri+Rust 超轻量架构，Mihomo 原生全协议驱动，支持 TUN 模式与脚本覆写；链式代理用 Mihomo 的 `dialer-proxy` 给节点加前置跳板。 |
+| **跨平台统一体验 (iOS/Android/PC)** | **Karing** | [Karing 官方 ↗](https://github.com/KaringX/karing) | 原生支持 iOS、Android、Mac、Win，全格式订阅自动识别；链式代理可在节点设置里加前置代理。 |
+| **移动极客首选 (iOS/iPadOS)** | **Shadowrocket (小火箭)** | [App Store ↗](https://apps.apple.com/app/shadowrocket/id932747118) | 经典国民级神器，支持首条命中规则流水线、Fallback 策略组与局域网代理共享；链式代理在节点里用「代理通过」给单个落地节点加前置跳板（设置页的前置代理是手填外部 HTTP/SOCKS5 地址当全局第一跳，不是选节点）。 |
+| 安卓 / 桌面轻量 (Android/Win/Mac/Linux) | **FlClash** | [FlClash 官方 ↗](https://github.com/concord-net/FlClash) | Flutter 跨平台，0.9.6 起换 Rust 内核 Concord（读 Mihomo 配置），官方称 CPU 与内存占用更低（据其发布说明，引用前请复核）；支持订阅导入、扫码导入与 TUN；链式代理随 Mihomo 配置的 `dialer-proxy` 走。**注意：0.9.6 起仪表盘会自动拿出口 IP 去问 iplocate、ipquery、proxycheck 等 IP 数据库打分（缓存 3 天、暂无关闭开关，备用源 ip-api.com 还是明文 http）；查分就是把「这个 IP 正有人当代理用」实时报给数据库，介意的人慎用，或只在不重要的节点上用。** |
+| **新一代核心先锋 (多平台)** | **Hiddify** | [hiddify-app ↗](https://github.com/hiddify/hiddify-app) | Sing-box 原生内核驱动，高丢包网络下 Hysteria 2 / TUIC v5 抗干扰能力极强；链式代理靠 sing-box 配置里的 detour 给出口加前置跳板。 |
 
 详细的各客户端配置实战教程，可参阅科技狂官方博客：
 - 📖 [Clash Verge Rev 桌面端终极指南](https://kjkuang.win/posts/clash-verge-guide/)
@@ -128,7 +159,7 @@
 
 ---
 
-## 四、 常见问题排查 (FAQ)
+## 五、 常见问题排查 (FAQ)
 
 #### Q1: 导入订阅后节点连通性测试全部显示超时 (Timeout)？
 - **排查步骤**：
@@ -141,7 +172,7 @@
 
 ---
 
-## 五、 社区贡献与节点失效反馈
+## 六、 社区贡献与节点失效反馈
 
 欢迎全球开发者与网络极客共同维护本资源库：
 - **提交新资源**：欢迎提交 [Pull Request](https://github.com/KJKuangYoutube/free-network-resources/pulls) 分享长期稳定的优质测试节点；
